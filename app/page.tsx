@@ -1,115 +1,61 @@
 "use client";
 
 import { useState } from "react";
-import { teachings } from "../teachings";
 
 export default function Home() {
-  const [input, setInput] = useState("");
-  const [response, setResponse] = useState("");
+  const [question, setQuestion] = useState("");
+  const [answer, setAnswer] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  async function askJesus() {
-    const q = input.toLowerCase();
+  const askJesus = async () => {
+    if (!question.trim()) return;
 
-    let answer = "";
+    setLoading(true);
+    setAnswer("");
 
-    if (q.includes("anxiety") || q.includes("worry") || q.includes("tense")) {
-      answer = `
-${teachings.anxiety.verses[0]}
+    const res = await fetch("/api/ask", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ question }),
+    });
 
-${teachings.anxiety.explanation}
-      `;
-    } else if (q.includes("forgive") || q.includes("forgiveness")) {
-      answer = `
-${teachings.forgiveness.verses[0]}
-
-${teachings.forgiveness.explanation}
-      `;
-    } else if (q.includes("fear") || q.includes("scared")) {
-      answer = `
-${teachings.fear.verses[0]}
-
-${teachings.fear.explanation}
-      `;
-    } else if (q.includes("love") || q.includes("relationship")) {
-      answer = `
-${teachings.love.verses[0]}
-
-${teachings.love.explanation}
-      `;
-    } else {
-      answer = `
-“I am the way, the truth, and the life.” — John 14:6
-
-I may not have a direct teaching for this question yet,
-but trust in Me, and I will guide your path. 🙏
-      `;
-    }
-
-    setResponse(answer.trim());
-  }
+    const data = await res.json();
+    setAnswer(data.answer);
+    setLoading(false);
+  };
 
   return (
-    <main
-      style={{
-        maxWidth: 600,
-        margin: "50px auto",
-        padding: 20,
-        fontFamily: "Arial",
-        color: "#000000",
-        background: "#ffffff",
-      }}
-    >
-      <h1 style={{ fontSize: 28, marginBottom: 20, fontWeight: "bold" }}>
-        Ask Jesus
-      </h1>
+    <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
+      <div className="max-w-xl w-full bg-white shadow-lg rounded-xl p-6">
+        <h1 className="text-3xl font-bold text-center text-gray-800 mb-6">
+          Ask Jesus
+        </h1>
 
-      <textarea
-        value={input}
-        onChange={(e) => setInput(e.target.value)}
-        placeholder="Ask your question..."
-        style={{
-          width: "100%",
-          padding: 12,
-          borderRadius: 8,
-          border: "1px solid #ccc",
-          fontSize: 16,
-          background: "#ffffff",
-          color: "#000000",
-        }}
-      />
+        <textarea
+          className="w-full p-3 border border-gray-300 rounded-lg text-black focus:outline-none focus:ring-2 focus:ring-blue-400"
+          rows={3}
+          placeholder="Ask anything about life…"
+          value={question}
+          onChange={(e) => setQuestion(e.target.value)}
+        />
 
-      <button
-        onClick={askJesus}
-        style={{
-          marginTop: 15,
-          padding: "10px 20px",
-          borderRadius: 8,
-          border: "none",
-          background: "#0070f3",
-          color: "#fff",
-          fontSize: 16,
-          cursor: "pointer",
-        }}
-      >
-        Ask
-      </button>
-
-      {response && (
-        <div
-          style={{
-            marginTop: 20,
-            padding: 15,
-            background: "#ffffff",
-            borderRadius: 8,
-            boxShadow: "0 0 10px rgba(0,0,0,0.1)",
-            whiteSpace: "pre-wrap",
-            fontSize: 16,
-            color: "#000000",
-          }}
+        <button
+          onClick={askJesus}
+          disabled={loading}
+          className="w-full mt-4 bg-blue-600 text-white p-3 rounded-lg hover:bg-blue-700 transition disabled:bg-gray-400"
         >
-          {response}
-        </div>
-      )}
-    </main>
+          {loading ? "Thinking…" : "Ask"}
+        </button>
+
+        {answer && (
+          <div className="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg text-gray-800">
+            <h2 className="font-semibold text-lg mb-2">Jesus says:</h2>
+            <p>{answer}</p>
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
